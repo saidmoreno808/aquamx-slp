@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.env
+data/raw/*.pdf
+*.DS_Store
+*.nb.bak

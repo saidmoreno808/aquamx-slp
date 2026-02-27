@@ -1,0 +1,9 @@
+municipio,acuifero,extraccion_mm3,recarga_mm3,balance_mm3,industria_score,poblacion_2020,lat,lon,riesgo_nivel,ratio_extr_recarga,indice_riesgo
+San Luis Potosí,2411 - San Luis Potosí,85.2,42.1,-43.1,0.9,895620,22.1565,-100.9855,CRITICO,2.02375296912114,68.4
+Soledad de Graciano Sánchez,2411 - San Luis Potosí,29.8,15.2,-14.6,0.7,366096,22.1833,-100.9333,ALTO,1.960526315789474,69.5
+Cerro de San Pedro,2411 - San Luis Potosí,5.1,6.8,1.7,0.4,3318,22.2167,-100.8833,MODERADO,0.75,44.5
+Mexquitic de Carmona,2411 - San Luis Potosí,8.3,7.1,-1.2,0.2,49832,22.2833,-101.1167,MODERADO,1.1690140845070425,45.1
+Villa de Reyes,2412 - Villa de Reyes,12.4,9.8,-2.6,0.3,41241,22.1833,-100.9333,MODERADO,1.2653061224489794,49.3
+Matehuala,2407 - Matehuala-Huizache,18.7,10.1,-8.6,0.5,104079,23.65,-100.6333,ALTO,1.8514851485148516,63.4
+Villa de Arista,2406 - Villa de Arista,62.1,7.0,-55.1,0.6,15814,22.8333,-101.2833,CRITICO,8.871428571428572,72.3
+Salinas de Hidalgo,2409 - Salinas de Hidalgo,31.4,14.2,-17.2,0.4,30947,22.6167,-101.7167,ALTO,2.211267605633803,63.9
