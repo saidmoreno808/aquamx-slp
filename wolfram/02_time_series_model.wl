@@ -3,24 +3,42 @@
    Acuífero 2411 San Luis Potosí
    ============================================================ *)
 
-(* --- 2.1 CARGAR DATOS --- *)
+(* Ruta robusta: funciona tanto en Notebook como con wolframscript -file *)
+modBaseDir = If[
+  $InputFileName === "",
+  NotebookDirectory[],
+  DirectoryName @ ExpandFileName[$InputFileName]
+];
+modAssetsDir = FileNameJoin[{modBaseDir, "..", "assets", "screenshots"}];
+
+(* --- 2.1 CARGAR DATOS ---
+   Reutiliza variables globales si ya las cargó 01_data_ingestion.wl,
+   o las carga directamente si se ejecuta este módulo de forma aislada *)
 Print["[FASE 2] Cargando datos del acuífero 2411..."];
 
-rawData = Import[
-  FileNameJoin[{NotebookDirectory[], "..", "data", "processed", "acuifero_2411_series.csv"}],
-  "CSV",
-  "HeaderLines" -> 1
+If[!ValueQ[Global`years],
+  rawData = Import[
+    FileNameJoin[{modBaseDir, "..", "data", "processed", "acuifero_2411_series.csv"}],
+    "CSV", "HeaderLines" -> 1
+  ];
+  years       = rawData[[All, 1]];
+  nivelFr     = N @ rawData[[All, 2]];
+  recarga     = N @ rawData[[All, 3]];
+  extraccion  = N @ rawData[[All, 4]];
+  balance     = N @ rawData[[All, 5]];
+  precipMM    = N @ rawData[[All, 6]];
+  Print["  (Cargados directamente — no se detectaron variables globales del módulo 1)"],
+  (* else: usar variables del módulo 1 *)
+  years      = Global`years;
+  nivelFr    = Global`nivelFr;
+  recarga    = Global`recarga;
+  extraccion = Global`extraccion;
+  balance    = Global`balance;
+  precipMM   = Global`precipMM;
+  Print["  (Reutilizando variables del Módulo 1)"]
 ];
 
-(* Columnas: anio, nivel_freatico_m, recarga_mm3, extraccion_mm3, balance_mm3, precipitacion_mm *)
-years       = rawData[[All, 1]];
-nivelFr     = rawData[[All, 2]];   (* metros profundidad, valores negativos *)
-recarga     = rawData[[All, 3]];
-extraccion  = rawData[[All, 4]];
-balance     = rawData[[All, 5]];
-precipMM    = rawData[[All, 6]];
-
-Print["✓ Datos cargados: ", Length[years], " registros (", First[years], "-", Last[years], ")"];
+Print["✓ Datos listos: ", Length[years], " registros (", First[years], "–", Last[years], ")"];
 
 (* --- 2.2 CREAR SERIES DE TIEMPO --- *)
 tsFecha[yr_] := DateObject[{yr, 1, 1}];
@@ -42,13 +60,12 @@ Print["  Parámetros: ", modeloNivel["ParameterTable"]];
 horizon = 15;
 proyeccionNivel = TimeSeriesForecast[modeloNivel, {horizon}];
 
-(* Proyección con bandas de confianza *)
 proyeccionIC = TimeSeriesForecast[modeloNivel, {horizon},
   ConfidenceLevel -> 0.95
 ];
 
 (* --- 2.5 CÁLCULO DE AÑO CRÍTICO --- *)
-nivelCritico = -130.0;  (* metros — límite operacional basado en infraestructura SLP *)
+nivelCritico = -130.0;
 nivelActual  = Last[nivelFr];
 tasaDescenso = (Last[nivelFr] - First[nivelFr]) / (Last[years] - First[years]);
 
@@ -70,7 +87,6 @@ Print["════════════════════════�
 (* --- 2.6 VISUALIZACIÓN PRINCIPAL --- *)
 colorHistorico  = RGBColor[0.2, 0.4, 0.8];
 colorProyeccion = RGBColor[0.8, 0.2, 0.2];
-colorIC         = RGBColor[0.8, 0.2, 0.2, 0.15];
 
 plot1 = DateListPlot[
   {tsNivel, proyeccionNivel},
@@ -92,7 +108,6 @@ plot1 = DateListPlot[
   },
   GridLinesStyle -> Directive[Red, Dashed, Opacity[0.7]],
   Epilog -> {
-    (* Anotación año crítico *)
     Red,
     Text[
       Style[
@@ -101,7 +116,6 @@ plot1 = DateListPlot[
       ],
       {DateObject[{Round[añoColapso], 1, 1}], nivelCritico - 3}
     ],
-    (* Línea de nivel crítico *)
     Dashed, Red, Opacity[0.5],
     InfiniteLine[{DateObject[{2010, 1, 1}], nivelCritico},
                  {DateObject[{2011, 1, 1}], nivelCritico}]
@@ -119,7 +133,7 @@ plot1 = DateListPlot[
 ];
 
 Export[
-  FileNameJoin[{NotebookDirectory[], "..", "assets", "screenshots", "plot_nivel_freatico.png"}],
+  FileNameJoin[{modAssetsDir, "plot_nivel_freatico.png"}],
   plot1, ImageResolution -> 150
 ];
 Print["✓ Gráfica nivel freático exportada"];
@@ -142,17 +156,16 @@ plot2 = DateListPlot[
 ];
 
 Export[
-  FileNameJoin[{NotebookDirectory[], "..", "assets", "screenshots", "plot_balance_hidrico.png"}],
+  FileNameJoin[{modAssetsDir, "plot_balance_hidrico.png"}],
   plot2, ImageResolution -> 150
 ];
 Print["✓ Gráfica balance hídrico exportada"];
 
-(* Retornar valores clave para uso en otros módulos *)
 <|
-  "nivelActual" -> nivelActual,
+  "nivelActual"  -> nivelActual,
   "tasaDescenso" -> tasaDescenso,
-  "añoColapso" -> añoColapso,
+  "añoColapso"   -> añoColapso,
   "nivelCritico" -> nivelCritico,
-  "modeloARIMA" -> modeloNivel,
-  "proyeccion" -> proyeccionNivel
+  "modeloARIMA"  -> modeloNivel,
+  "proyeccion"   -> proyeccionNivel
 |>

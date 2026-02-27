@@ -1,26 +1,27 @@
 (* ============================================================
    AquaMX SLP — Módulo 4: Visualización Geoespacial
-   GeoGraphics + GeoRegionValuePlot
+   GeoGraphics + GeoRegionValuePlot con fallback sin internet
    ============================================================ *)
+
+modBaseDir4 = If[
+  $InputFileName === "",
+  NotebookDirectory[],
+  DirectoryName @ ExpandFileName[$InputFileName]
+];
 
 Print["[FASE 4] Generando mapas geoespaciales..."];
 
-(* --- 4.1 MAPA BASE CON MARCADORES DE RIESGO --- *)
-
-(* Coordenadas del acuífero 2411 *)
 centroSLP = GeoPosition[{22.1565, -100.9855}];
-regionSLP = Entity["AdministrativeDivision", {"SanLuisPotosi", "Mexico"}];
 
-(* Datos de municipios para el mapa *)
 municipioData = {
-  {"San Luis Potosí",        22.1565, -100.9855, 88.3, "CRITICO"},
-  {"Soledad G. Sánchez",     22.1833, -100.9333, 72.1, "ALTO"},
-  {"Cerro de San Pedro",     22.2167, -100.8833, 38.5, "MODERADO"},
-  {"Mexquitic de Carmona",   22.2833, -101.1167, 35.2, "MODERADO"},
-  {"Villa de Reyes",         22.1833, -100.9333, 44.8, "MODERADO"},
-  {"Matehuala",              23.6500, -100.6333, 66.7, "ALTO"},
-  {"Villa de Arista",        22.8333, -101.2833, 91.2, "CRITICO"},
-  {"Salinas de Hidalgo",     22.6167, -101.7167, 58.9, "ALTO"}
+  {"San Luis Potosí",       22.1565, -100.9855, 88.3, "CRITICO"},
+  {"Soledad G. Sánchez",    22.1833, -100.9333, 72.1, "ALTO"},
+  {"Cerro de San Pedro",    22.2167, -100.8833, 38.5, "MODERADO"},
+  {"Mexquitic de Carmona",  22.2833, -101.1167, 35.2, "MODERADO"},
+  {"Villa de Reyes",        22.1833, -100.9333, 44.8, "MODERADO"},
+  {"Matehuala",             23.6500, -100.6333, 66.7, "ALTO"},
+  {"Villa de Arista",       22.8333, -101.2833, 91.2, "CRITICO"},
+  {"Salinas de Hidalgo",    22.6167, -101.7167, 58.9, "ALTO"}
 };
 
 colorPorNivel = <|
@@ -30,17 +31,13 @@ colorPorNivel = <|
   "BAJO"     -> RGBColor[0.2, 0.75, 0.2]
 |>;
 
-(* Crear markers con tooltips *)
 markers = Table[
   Module[{nombre, lat, lon, idx, nivel, color},
     {nombre, lat, lon, idx, nivel} = municipioData[[i]];
     color = colorPorNivel[nivel];
     {
-      color,
-      Opacity[0.85],
-      (* Círculo proporcional al índice de riesgo *)
+      color, Opacity[0.85],
       GeoDisk[GeoPosition[{lat, lon}], Quantity[idx * 300, "Meters"]],
-      (* Tooltip con información *)
       Tooltip[
         GeoMarker[GeoPosition[{lat, lon}]],
         Grid[{
@@ -55,17 +52,17 @@ markers = Table[
   {i, Length[municipioData]}
 ];
 
-(* Mapa principal *)
+(* Intentar con StreetMap, caer en None si no hay internet *)
+geoBackground = Check[
+  GeoStyling["StreetMap"],
+  None
+];
+
 mapaPrincipal = GeoGraphics[
   {
-    (* Zona del acuífero 2411 — polígono aproximado *)
     {Opacity[0.15], Blue,
      GeoDisk[centroSLP, Quantity[35, "Kilometers"]]},
-    
-    (* Markers de municipios *)
     markers,
-    
-    (* Anotaciones de nombres *)
     Table[
       {Black,
        GeoMarker[
@@ -77,7 +74,7 @@ mapaPrincipal = GeoGraphics[
     ]
   },
   GeoRange -> {{21.5, 24.5}, {-102.5, -99.5}},
-  GeoBackground -> GeoStyling["StreetMap"],
+  GeoBackground -> geoBackground,
   GeoProjection -> "Mercator",
   PlotLabel -> Style[
     "AquaMX SLP — Índice de Riesgo Hídrico por Municipio\n" <>
@@ -89,14 +86,12 @@ mapaPrincipal = GeoGraphics[
 ];
 
 Export[
-  FileNameJoin[{NotebookDirectory[], "..", "assets", "screenshots", "mapa_riesgo_slp.png"}],
+  FileNameJoin[{modBaseDir4, "..", "assets", "screenshots", "mapa_riesgo_slp.png"}],
   mapaPrincipal, ImageResolution -> 150
 ];
 Print["✓ Mapa de riesgo exportado"];
 
-(* --- 4.2 MAPA DE CALOR CON GeoRegionValuePlot --- *)
-
-(* Entidades de municipios de San Luis Potosí *)
+(* --- 4.2 MAPA DE CALOR --- *)
 municipiosEntidades = {
   Entity["City", "SanLuisPotosi::SanLuisPotosi::Mexico"],
   Entity["City", "SoledadDeGracianoSanchez::SanLuisPotosi::Mexico"],
@@ -105,25 +100,38 @@ municipiosEntidades = {
   Entity["City", "Rioverde::SanLuisPotosi::Mexico"]
 };
 
-valores = {88.3, 72.1, 66.7, 25.0, 18.5};  (* índices de riesgo *)
+valores = {88.3, 72.1, 66.7, 25.0, 18.5};
 
-(* GeoRegionValuePlot — el "WOW" visual del proyecto *)
-mapaCalor = GeoRegionValuePlot[
-  Thread[municipiosEntidades -> valores],
-  ColorFunction -> (Blend[{Green, Yellow, Orange, Red}, #] &),
-  GeoBackground -> GeoStyling["StreetMap"],
-  PlotLabel -> Style["Mapa de Calor — Intensidad de Riesgo Hídrico", Bold, 13],
-  PlotLegends -> BarLegend[
-    {(Blend[{Green, Yellow, Orange, Red}, #] &), {0, 100}},
-    LegendLabel -> Style["Índice de Riesgo\n(0=Bajo, 100=Crítico)", 9]
+mapaCalor = Check[
+  GeoRegionValuePlot[
+    Thread[municipiosEntidades -> valores],
+    ColorFunction -> (Blend[{Green, Yellow, Orange, Red}, #] &),
+    GeoBackground -> geoBackground,
+    PlotLabel -> Style["Mapa de Calor — Intensidad de Riesgo Hídrico", Bold, 13],
+    PlotLegends -> BarLegend[
+      {(Blend[{Green, Yellow, Orange, Red}, #] &), {0, 100}},
+      LegendLabel -> Style["Índice de Riesgo\n(0=Bajo, 100=Crítico)", 9]
+    ],
+    ImageSize -> {700, 500}
   ],
-  ImageSize -> {700, 500}
+  (* Fallback: scatter plot si GeoRegionValuePlot falla *)
+  ListPlot[
+    Table[
+      Tooltip[
+        {municipioData[[i, 3]], municipioData[[i, 2]]},
+        municipioData[[i, 1]]
+      ],
+      {i, Length[municipioData]}
+    ],
+    PlotLabel -> Style["Mapa de Riesgo (modo offline)", Bold, 13],
+    PlotStyle -> (colorPorNivel[#] & /@ municipioData[[All, 5]]),
+    ImageSize -> {700, 500}
+  ]
 ];
 
 Export[
-  FileNameJoin[{NotebookDirectory[], "..", "assets", "screenshots", "mapa_calor_riesgo.png"}],
+  FileNameJoin[{modBaseDir4, "..", "assets", "screenshots", "mapa_calor_riesgo.png"}],
   mapaCalor, ImageResolution -> 150
 ];
 Print["✓ Mapa de calor exportado"];
-
-Print["[FASE 4] Mapas geoespaciales completados"];
+Print["[FASE 4] ✓ Mapas geoespaciales completados"];
