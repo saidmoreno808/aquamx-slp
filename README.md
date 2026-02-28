@@ -1,66 +1,126 @@
-# 🌊 AquaMX SLP — Predictive Water Intelligence for San Luis Potosí
+# 🌊 AquaMX SLP — Predictive Water Crisis Intelligence
 
 **Hack for Humanity 2026 — Wolfram Award Submission**
 
 [![Wolfram Language](https://img.shields.io/badge/Wolfram-Language-DD1100?logo=wolfram)](https://wolfram.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-## 🎯 El Problema
+---
 
-San Luis Potosí enfrenta una crisis hídrica silenciosa:
-- **11 de 19 acuíferos** están sobreexplotados (CONAGUA 2024)
-- El Acuífero 2411 (Ciudad de SLP) tiene un **déficit de -59.6 Mm³/año**
-- La extracción (137.7 Mm³) supera la recarga (78.9 Mm³) en un **74%**
-- Sin intervención, la ciudad podría alcanzar un nivel crítico de bombeo en **~2037** (modelo ARIMA calibrado)
+## 🎯 The Problem
 
-## 💡 La Solución
+San Luis Potosí — a city of nearly one million people in central Mexico — is silently draining its water supply:
 
-AquaMX SLP es un sistema computacional construido en **Wolfram Language** que:
-1. Integra datos hídricos de CONAGUA (SIGAGIS, REPDA, SINA)
-2. Modela la evolución del nivel freático con **ARIMA + ecuaciones de balance**
-3. Calcula un **índice de riesgo municipal** basado en extracción, recarga e industria
-4. Genera **mapas interactivos** con GeoGraphics y GeoRegionValuePlot
-5. Provee un **dashboard interactivo** donde autoridades pueden simular escenarios
+- **11 of 19 aquifers** in the state are over-exploited (CONAGUA 2024)
+- **Aquifer 2411** (the city's primary source) has a deficit of **-59.6 Mm³/yr**
+- Extraction (137.7 Mm³) exceeds recharge (78.9 Mm³) by **74%**
+- Without intervention, the aquifer reaches operational crisis levels around **~2036** (ARIMA model, 95% CI: 2034–2040)
 
-## 🚀 Demo en Vivo
+Authorities make decisions without knowing exactly **when or where** the system will collapse.
+AquaMX was built to change that — starting with San Luis Potosí, scaling to all of Mexico.
+
+---
+
+## 💡 The Solution
+
+AquaMX SLP is a computational system built in **Wolfram Language** that:
+
+1. Integrates water data from CONAGUA (SIGAGIS, REPDA, SINA)
+2. Models water table evolution with **ARIMA(1,1,1) + balance equations**
+3. Calculates a **composite risk index** per municipality (extraction, recharge, industrial pressure)
+4. Generates **interactive risk maps** using GeoGraphics and GeoRegionValuePlot
+5. Provides an **interactive simulation dashboard** where authorities can model policy scenarios in real time
+
+---
+
+## 🚀 Live Demo
 
 **Wolfram Cloud Dashboard:** [https://www.wolframcloud.com/obj/saidmoreno808/aquamx-slp-dashboard](https://www.wolframcloud.com/obj/saidmoreno808/aquamx-slp-dashboard)
 
-### Escenarios del Dashboard
+### Dashboard Scenarios
 
-| Escenario actual (extracción base) | Escenario crisis (+55% extracción) |
+| Current Status (base extraction) | Crisis Scenario (+55% extraction) |
 |---|---|
-| ![Dashboard default](assets/screenshots/dashboard_wolfram_cloud.png) | ![Escenario crisis](assets/screenshots/dashboard_escenario_crisis.png) |
+| ![Dashboard default](assets/screenshots/dashboard_wolfram_cloud.png) | ![Crisis scenario](assets/screenshots/dashboard_escenario_crisis.png) |
 
-| Escenario sostenible (−50% extracción) |
+| Sustainable Scenario (−50% extraction) |
 |---|
-| ![Escenario sostenible](assets/screenshots/dashboard_escenario_sostenible.png) |
+| ![Sustainable scenario](assets/screenshots/dashboard_escenario_sostenible.png) |
 
-## 🛠️ Stack Tecnológico
+---
 
-| Componente | Tecnología |
+## 🛠️ Tech Stack
+
+| Component | Technology |
 |---|---|
-| Modelado predictivo | Wolfram Language — TimeSeriesModelFit, ARIMA |
-| Visualización geoespacial | Wolfram Language — GeoGraphics, GeoRegionValuePlot |
-| Dashboard interactivo | Wolfram Language — Manipulate, CloudDeploy |
-| Ingesta de datos | Python (requests, BeautifulSoup, pandas) |
-| Fuentes de datos | CONAGUA SIGAGIS, REPDA, SINA |
+| Predictive modeling | Wolfram Language — TimeSeriesModelFit, ARIMA |
+| Geospatial visualization | Wolfram Language — GeoGraphics, GeoRegionValuePlot |
+| Interactive dashboard | Wolfram Language — Manipulate, CloudDeploy |
+| Data ingestion | Python (requests, BeautifulSoup, pandas) |
+| Data sources | CONAGUA SIGAGIS, REPDA, SINA |
 
-## 📊 Resultados Clave
+---
 
-- Nivel freático actual: **~-65m** (profundidad)
-- Tasa de descenso: **~-1.8m/año**
-- Año estimado crisis operacional: **~2037** (modelo ARIMA, IC 95%: 2034–2040)
-- Municipios en riesgo CRÍTICO: San Luis Potosí, Villa de Arista
-- Municipios en riesgo ALTO: Soledad de G. Sánchez, Matehuala, Salinas de Hidalgo
+## 📊 Key Results
 
-## ▶️ Ejecutar el Proyecto
+| Metric | Value |
+|---|---|
+| Current water table depth | ~−65 m |
+| Annual descent rate | −1.77 m/yr |
+| Estimated operational crisis | ~2036 (95% CI: 2034–2040) |
+| Annual water deficit | −59.6 Mm³/yr |
+| Municipalities at CRITICAL risk | San Luis Potosí, Villa de Arista |
+| Municipalities at HIGH risk | Soledad de G. Sánchez, Matehuala, Salinas de Hidalgo |
 
-### Prerrequisitos
-- Wolfram Engine (wolframscript) — [descargar gratis](https://www.wolfram.com/engine/)
+---
+
+## 📈 Scalability
+
+AquaMX currently models **Aquifer 2411 in San Luis Potosí**, but the framework is designed to scale nationally:
+
+| Scope | Aquifers | Status |
+|---|---|---|
+| San Luis Potosí — Aquifer 2411 | 1 | ✅ Live |
+| State of San Luis Potosí | 19 | 🔄 Ready to deploy |
+| All of Mexico | 653 | 🎯 Same model, new data |
+
+Mexico has **105 over-exploited aquifers** affecting millions of people.
+Every one of them deserves a collapse timeline.
+
+---
+
+## 📁 Project Structure
+
+```
+aquamx-slp/
+├── data/
+│   ├── raw/                    ← raw CONAGUA downloads
+│   ├── processed/              ← clean CSVs ready for Wolfram
+│   └── shapefiles/             ← GIS files
+├── wolfram/
+│   ├── 01_data_ingestion.wl    ← import & clean data
+│   ├── 02_time_series_model.wl ← ARIMA model + forecast
+│   ├── 03_risk_index.wl        ← municipal risk index
+│   ├── 04_geospatial_viz.wl    ← GeoGraphics maps
+│   ├── 05_interactive_dashboard.wl ← Manipulate + CloudDeploy
+│   └── 06_full_pipeline.wl     ← master notebook
+├── scripts/
+│   ├── download_data.py        ← CONAGUA/SINA scraper
+│   └── preprocess_data.py      ← cleaning & normalization
+├── assets/screenshots/         ← output images & video
+└── docs/                       ← methodology & data sources
+```
+
+---
+
+## ▶️ Run the Project
+
+### Prerequisites
+- Wolfram Engine (wolframscript) — [download free](https://www.wolfram.com/engine/)
 - Python 3.9+
 
-### Instalación y Ejecución
+### Installation & Execution
+
 ```bash
 git clone https://github.com/saidmoreno808/aquamx-slp.git
 cd aquamx-slp
@@ -69,21 +129,22 @@ python scripts/download_data.py
 wolframscript -file wolfram/06_full_pipeline.wl
 ```
 
-## 📁 Estructura del Proyecto
-[Ver CLAUDE.md para descripción detallada]
+---
 
-## 📚 Fuentes de Datos
+## 📚 Data Sources
 
 - CONAGUA (2024). *Actualización de la Disponibilidad Media Anual de Agua 2024.* SIGAGIS.
 - CONAGUA. *Acuífero San Luis Potosí — DR_2411.* sigagis.conagua.gob.mx
 - REPDA (2020). *Registro Público de Derechos de Agua.* conagua.gob.mx
 - Plano Informativo SLP (2024). *Se agotan acuíferos de San Luis Potosí.*
-- Plan Estatal de Desarrollo SLP 2022. Gobierno del Estado.
+- Plan Estatal de Desarrollo SLP 2022. Gobierno del Estado de San Luis Potosí.
 
-## 👥 Equipo
+---
 
-[AquaMX Team]
+## 👥 Team
 
-## 📄 Licencia
+AquaMX Team — Hack for Humanity 2026
+
+## 📄 License
 
 MIT License
