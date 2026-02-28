@@ -15,7 +15,7 @@ aplicamos un modelo ARIMA, y obtenemos esta proyección:
 [MOSTRAR GRÁFICA nivel freático + línea roja de crisis]
 El modelo dice que a la tasa actual de extracción,
 la Ciudad de San Luis Potosí alcanzará el nivel crítico de bombeo
-en el año 2042. Ese número no es catastrofismo. Es matemática."
+en el año 2036. Ese número no es catastrofismo. Es matemática."
 
 ## 1:45-2:45 — EL DASHBOARD (pantalla: Wolfram Cloud URL)
 "Pero el poder real está aquí — en este dashboard interactivo,

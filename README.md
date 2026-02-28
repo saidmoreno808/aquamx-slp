@@ -11,7 +11,7 @@ San Luis Potosí enfrenta una crisis hídrica silenciosa:
 - **11 de 19 acuíferos** están sobreexplotados (CONAGUA 2024)
 - El Acuífero 2411 (Ciudad de SLP) tiene un **déficit de -59.6 Mm³/año**
 - La extracción (137.7 Mm³) supera la recarga (78.9 Mm³) en un **74%**
-- Sin intervención, la ciudad podría alcanzar un nivel crítico de bombeo en **~2042**
+- Sin intervención, la ciudad podría alcanzar un nivel crítico de bombeo en **~2037** (modelo ARIMA calibrado)
 
 ## 💡 La Solución
 
@@ -24,7 +24,17 @@ AquaMX SLP es un sistema computacional construido en **Wolfram Language** que:
 
 ## 🚀 Demo en Vivo
 
-**Wolfram Cloud Dashboard:** (El deplooy generará la URL aquí)
+**Wolfram Cloud Dashboard:** [https://www.wolframcloud.com/obj/saidmoreno808/aquamx-slp-dashboard](https://www.wolframcloud.com/obj/saidmoreno808/aquamx-slp-dashboard)
+
+### Escenarios del Dashboard
+
+| Escenario actual (extracción base) | Escenario crisis (+55% extracción) |
+|---|---|
+| ![Dashboard default](assets/screenshots/dashboard_wolfram_cloud.png) | ![Escenario crisis](assets/screenshots/dashboard_escenario_crisis.png) |
+
+| Escenario sostenible (−50% extracción) |
+|---|
+| ![Escenario sostenible](assets/screenshots/dashboard_escenario_sostenible.png) |
 
 ## 🛠️ Stack Tecnológico
 
@@ -40,7 +50,7 @@ AquaMX SLP es un sistema computacional construido en **Wolfram Language** que:
 
 - Nivel freático actual: **~-65m** (profundidad)
 - Tasa de descenso: **~-1.8m/año**
-- Año estimado crisis operacional: **~2042**
+- Año estimado crisis operacional: **~2037** (modelo ARIMA, IC 95%: 2034–2040)
 - Municipios en riesgo CRÍTICO: San Luis Potosí, Villa de Arista
 - Municipios en riesgo ALTO: Soledad de G. Sánchez, Matehuala, Salinas de Hidalgo
 
@@ -52,7 +62,7 @@ AquaMX SLP es un sistema computacional construido en **Wolfram Language** que:
 
 ### Instalación y Ejecución
 ```bash
-git clone https://github.com/[tu-usuario]/aquamx-slp.git
+git clone https://github.com/saidmoreno808/aquamx-slp.git
 cd aquamx-slp
 pip install requests beautifulsoup4 pandas geopandas
 python scripts/download_data.py
